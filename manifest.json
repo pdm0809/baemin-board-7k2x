@@ -13,9 +13,9 @@
       "type": "image/png"
     }
   ],
-  "name": "빠름빠름상황판",
+  "name": "S&B상황판",
   "orientation": "portrait",
-  "short_name": "빠름빠름상황판",
+  "short_name": "S&B상황판",
   "start_url": ".",
   "theme_color": "#000000",
   "scope": "."
