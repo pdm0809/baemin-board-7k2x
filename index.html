@@ -699,12 +699,20 @@ var days=lw.days||[];
 if(days.length){html+='<table class="rider-table" style="margin-bottom:4vw;"><thead><tr><th></th>';(days[0].slots||[]).forEach(function(sl){html+='<th style="font-size:3.2vw;">'+(slotKo[sl.slot]||sl.slot)+'</th>';});html+='</tr></thead><tbody>';
 days.forEach(function(dy){html+='<tr><td style="color:#fff;font-weight:900;">'+(dowKo[dy.dayOfWeek]||'')+'</td>';(dy.slots||[]).forEach(function(sl){var ok=sl.achievementStatus==='ACHIEVED';html+='<td style="color:'+(ok?'#34C759':'#FF3B30')+';font-weight:700;">'+sl.completedCount+'<span style="color:#888;">/'+sl.goalCount+'</span></td>';});html+='</tr>';});
 html+='</tbody></table>';}
-html+='<div style="color:#fff;font-size:4.5vw;font-weight:900;margin-bottom:2vw;">4주 추이</div>';
+var unit=_wpTab==='achievedSlotCount'?'(단위: 개)':_wpTab==='setCount'?'(단위: 세트)':'(단위: %)';
+html+='<div style="color:#fff;font-size:4.5vw;font-weight:900;margin-bottom:2vw;">4주 추이 <span style="color:#888;font-size:3.4vw;font-weight:bold;">'+unit+'</span></div>';
 var tabs=[['achievementRate','달성률'],['acceptanceRate','수락률'],['achievedSlotCount','달성슬롯'],['setCount','세트수']];
 html+='<div style="display:flex;gap:2vw;margin-bottom:3vw;">';tabs.forEach(function(t){var on=_wpTab===t[0];html+='<button class="btn" onclick="setWpTab(\''+t[0]+'\')" style="flex:1;padding:2.5vw 0;font-size:3.8vw;font-weight:900;background:'+(on?'#FF9500':'#3a3a3c')+';color:#fff;">'+t[1]+'</button>';});html+='</div>';
-var maxV=0;tr.forEach(function(t){var v=t[_wpTab]||0;if(v>maxV)maxV=v;});
-tr.forEach(function(t){var v=t[_wpTab];var label=_wpTab==='achievedSlotCount'?(v+'/28'):_wpTab==='setCount'?(v+'세트'):(v+'%');
-html+='<div style="display:flex;align-items:center;gap:3vw;margin-bottom:2vw;"><div style="width:26vw;color:#bbb;font-size:3.5vw;font-weight:bold;white-space:nowrap;">'+escapeHtml(t.periodLabel||'')+(t.isCurrentWeek?' <span style="color:#FF9500;">전주</span>':'')+'</div><div style="flex:1;height:5vw;background:rgba(255,255,255,0.12);border-radius:4px;overflow:hidden;"><div style="width:'+(maxV>0?Math.round(v/maxV*100):0)+'%;height:100%;background:#34C759;border-radius:4px;"></div></div><div style="width:16vw;text-align:right;color:#fff;font-size:4vw;font-weight:900;">'+label+'</div></div>';});
+var dual=_wpTab==='achievementRate';
+if(dual)html+='<div style="display:flex;gap:5vw;margin-bottom:2vw;color:#bbb;font-size:3.5vw;font-weight:bold;"><span><span style="display:inline-block;width:3vw;height:3vw;background:#0A84FF;border-radius:2px;vertical-align:middle;margin-right:1.5vw;"></span>전체 달성률</span><span><span style="display:inline-block;width:3vw;height:3vw;background:#FF9500;border-radius:2px;vertical-align:middle;margin-right:1.5vw;"></span>하위 3슬롯 평균</span></div>';
+var maxV=0;tr.forEach(function(t){maxV=Math.max(maxV,t[_wpTab]||0,dual?(t.bottom3SlotAverageRate||0):0);});
+html+='<div style="display:flex;align-items:flex-end;gap:2vw;">';
+tr.forEach(function(t){var v=t[_wpTab]||0;var v2=dual?(t.bottom3SlotAverageRate||0):null;
+html+='<div style="flex:1;text-align:center;"><div style="display:flex;align-items:flex-end;justify-content:center;gap:1vw;height:42vw;">';
+html+='<div style="width:'+(dual?'8vw':'11vw')+';"><div style="color:#fff;font-size:3.8vw;font-weight:900;margin-bottom:1vw;">'+v+'</div><div style="height:'+(maxV>0?Math.max(Math.round(v/maxV*34),1):1)+'vw;background:#0A84FF;border-radius:4px 4px 0 0;"></div></div>';
+if(dual)html+='<div style="width:8vw;"><div style="color:#FF9500;font-size:3.8vw;font-weight:900;margin-bottom:1vw;">'+v2+'</div><div style="height:'+(maxV>0?Math.max(Math.round(v2/maxV*34),1):1)+'vw;background:#FF9500;border-radius:4px 4px 0 0;"></div></div>';
+html+='</div><div style="border-top:1px solid #444;padding-top:1.5vw;color:#bbb;font-size:3.2vw;font-weight:bold;white-space:nowrap;">'+escapeHtml(t.periodLabel||'')+'</div></div>';});
+html+='</div>';
 html+='<div style="color:#666;font-size:3.2vw;margin-top:3vw;">배민커넥트비즈 주간 성과 기준 · 10분마다 갱신</div>';
 body.innerHTML=html;}
 function openOffSlot(){history.pushState({offslot:true},'',location.href);document.getElementById('offSlotModal').style.display='block';renderOffSlot();}
