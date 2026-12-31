@@ -720,7 +720,7 @@ html+='<div style="display:flex;justify-content:space-between;margin-top:2vw;col
 html+='<div style="display:flex;justify-content:space-between;margin-top:1vw;color:#bbb;font-size:3.8vw;font-weight:bold;"><span>세트 물량 적용</span><span style="color:#FF9500;">미적용</span></div>';
 html+='<div style="display:flex;justify-content:space-between;margin-top:1vw;color:#bbb;font-size:3.8vw;font-weight:bold;"><span>수락률 반영</span><span style="color:#FF9500;">미반영 (슬롯 완료만 계산)</span></div>';
 if(typeof pf.acceptanceRate==='number')html+='<div style="display:flex;justify-content:space-between;margin-top:1vw;color:#bbb;font-size:3.8vw;font-weight:bold;"><span>금일 수락률 (배민 API)</span><span style="color:#fff;">'+pf.acceptanceRate.toFixed(1)+'%</span></div>';
-html+='<div style="color:#666;font-size:3.2vw;margin-top:3vw;">신호: '+escapeHtml(d.updatedAt||'-')+'</div></div>';
+html+='<div style="color:#888;font-size:3.4vw;margin-top:3vw;">오늘 06-09시, 익일 00-06시 구간이며, 세트에 포함되지 않아 달성률이 없습니다.</div>';html+='<div style="color:#666;font-size:3.2vw;margin-top:1vw;">신호: '+escapeHtml(d.updatedAt||'-')+'</div></div>';
 html+='<div style="color:#fff;font-size:4.5vw;font-weight:900;margin-bottom:2vw;">기사별 시간 외 완료</div>';
 if(rows.length===0){html+='<div style="color:#888;text-align:center;padding:8vw 0;font-size:4vw;">시간 외 완료한 기사가 없습니다.</div>';}
 else{html+='<table class="rider-table"><thead><tr><th>이름</th><th>상태</th><th>시간 외</th><th>전체 완료</th><th>슬롯 인정</th></tr></thead><tbody>';
