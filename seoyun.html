@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><title>장서윤 수락률</title>
+<style>body{margin:0;background:#000;color:#fff;font-family:-apple-system,'Malgun Gothic',sans-serif;padding:5vw}h1{font-size:7vw;margin:2vw 0 5vw}.card{background:#1c1c1e;border:1px solid #333;border-radius:16px;padding:6vw;margin-bottom:5vw}.lbl{color:#bbb;font-size:4.5vw;font-weight:bold}.big{font-size:17vw;font-weight:900;line-height:1.1}.sub{color:#888;font-size:4vw;margin-top:2vw;line-height:1.6}.ok{color:#34C759}.bad{color:#FF3B30}button{width:100%;padding:4.5vw;font-size:5vw;font-weight:900;border:0;border-radius:12px;background:#FF9500;color:#fff}#msg{color:#888;text-align:center;margin-top:4vw;font-size:4vw;line-height:1.7}a{color:#FF9500}</style></head>
+<body><h1>🏍️ 장서윤 수락률</h1>
+<div class="card"><div class="lbl">금일 수락률</div><div class="big" id="today">-</div><div class="sub" id="todaySub">불러오는 중…</div></div>
+<div class="card"><div class="lbl">주간 수락률 <span id="weekRange"></span></div><div class="big" id="week">-</div><div class="sub" id="weekSub">불러오는 중…</div></div>
+<button onclick="load()">새로고침</button><div id="msg"></div>
+<script>
+var API='https://saokvvmfdgybocpfamhl.supabase.co/functions/v1/baemin';
+var KEY='b8967e87235b99394147a9ed98a48d50e7d3007bddad0f30ee7e1579aec53e27';var NAME='장서윤';
+function token(){try{var s=JSON.parse(localStorage.getItem('baemin_session')||'null');return s&&s.token?s.token:null;}catch(e){return null;}}
+function call(action,args){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json','X-API-Key':KEY},body:JSON.stringify({action:action,args:args||[],token:token()})}).then(function(r){return r.json();});}
+function trunc1(v){return Math.floor(v*10)/10;}
+function rate(slot,bad){var d=slot+bad;return d>0?trunc1(slot/d*100):null;}
+function show(id,subId,r,slot,bad,extra){var el=document.getElementById(id);el.textContent=r===null?'-':r.toFixed(1)+'%';el.className='big '+(r===null?'':(r>=85?'ok':'bad'));document.getElementById(subId).innerHTML='슬롯 완료 '+slot+'건 · 거절/취소/귀책 '+bad+'건'+(extra?'<br>'+extra:'');}
+function load(){
+ document.getElementById('msg').textContent='';
+ call('getFrontendData').then(function(d){
+   if(!d.ok)throw new Error(d.error||'조회 실패');
+   var r=(d.result.riderList||[]).filter(function(x){return x.name===NAME;})[0];
+   if(!r){show('today','todaySub',null,0,0,'오늘 운행 기록이 없습니다.');return;}
+   var slot=(r.morning||0)+(r.afternoon||0)+(r.evening||0)+(r.night||0);
+   var bad=(r.reject||0)+(r.cancel||0)+(r.riderFault||0);
+   show('today','todaySub',rate(slot,bad),slot,bad,'신호 '+(d.result.updatedAt||''));
+ }).catch(function(e){document.getElementById('msg').innerHTML='조회 실패: '+e.message+'<br>상황판에 먼저 로그인한 뒤 다시 열어 주세요.<br><a href="./">상황판 열기</a>';});
+ call('getWeeklyRiderRates').then(function(d){
+   if(!d.ok)throw new Error(d.error||'조회 실패');
+   var res=d.result;document.getElementById('weekRange').textContent='('+(res.weekStart||'').slice(5)+'~'+(res.weekEnd||'').slice(5)+')';
+   var r=(res.riders||[]).filter(function(x){return x.name===NAME;})[0];
+   if(!r){show('week','weekSub',null,0,0,'이번 주 운행 기록이 없습니다.');return;}
+   var bad=(r.reject||0)+(r.cancel||0)+(r.fault||0);
+   show('week','weekSub',rate(r.ack||0,bad),r.ack||0,bad,'기준 85% 이상');
+ }).catch(function(e){});
+}
+load();setInterval(load,60000);
+</script></body></html>
