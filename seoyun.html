@@ -9,13 +9,14 @@ var API='https://saokvvmfdgybocpfamhl.supabase.co/functions/v1/baemin';
 var KEY='b8967e87235b99394147a9ed98a48d50e7d3007bddad0f30ee7e1579aec53e27';
 function show(id,subId,d,extra){var el=document.getElementById(id);var r=d?d.rate:null;el.textContent=r===null||r===undefined?'-':Number(r).toFixed(1)+'%';el.className='big '+(r===null||r===undefined?'':(r>=85?'ok':'bad'));document.getElementById(subId).innerHTML='슬롯 완료 '+(d?d.slot:0)+'건<br>거절 '+(d?d.reject:0)+'건 · 취소 '+(d?d.cancel:0)+'건 · 귀책 '+(d?d.fault:0)+'건<br>합계 '+(d?d.bad:0)+'건'+(extra?'<br>'+extra:'');}
 function load(){
+ document.getElementById('msg').textContent='갱신 중…';
  fetch(API,{method:'POST',headers:{'Content-Type':'application/json','X-API-Key':KEY},body:JSON.stringify({action:'getSeoyunRate',args:[]})})
  .then(function(r){return r.json();}).then(function(d){
    if(!d.ok)throw new Error(d.error||'조회 실패');
    show('today','todaySub',d.result.today,'');
    document.getElementById('weekRange').textContent='('+(d.result.week.weekStart||'').slice(5)+'~'+(d.result.week.weekEnd||'').slice(5)+')';
    show('week','weekSub',d.result.week,'기준 85% 이상');
-   document.getElementById('msg').textContent='1분마다 자동 갱신';
+   document.getElementById('msg').textContent='갱신 완료 '+new Date().toLocaleTimeString('ko-KR')+' · 1분마다 자동 갱신';
  }).catch(function(e){document.getElementById('msg').textContent='조회 실패: '+e.message;});
 }
 load();setInterval(load,60000);
